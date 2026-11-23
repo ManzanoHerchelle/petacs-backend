@@ -1,26 +1,54 @@
-import { Injectable } from '@nestjs/common';
+import { Injectable, NotFoundException } from '@nestjs/common';
+import { InjectRepository } from '@nestjs/typeorm';
+import { Repository } from 'typeorm';
+import { AnomalyReport } from './entities/anomaly-report.entity';
+import { Project } from '../projects/entities/project.entity';
 import { CreateAnomalyReportDto } from './dto/create-anomaly-report.dto';
 import { UpdateAnomalyReportDto } from './dto/update-anomaly-report.dto';
 
 @Injectable()
 export class AnomalyReportsService {
-  create(createAnomalyReportDto: CreateAnomalyReportDto) {
-    return 'This action adds a new anomalyReport';
+  constructor(
+    @InjectRepository(AnomalyReport)
+    private reportRepository: Repository<AnomalyReport>,
+    @InjectRepository(Project)
+    private projectRepository: Repository<Project>,
+  ) {}
+
+  async create(dto: CreateAnomalyReportDto, userId: number) {
+    const project = await this.projectRepository.findOne({ where: { projectId: dto.projectId } });
+    if (!project) throw new NotFoundException(`No project exists with ID ${dto.projectId}.`);
+
+    const report = this.reportRepository.create({
+      ...dto,
+      submittedByUserId: userId,
+    });
+    return await this.reportRepository.save(report);
   }
 
-  findAll() {
-    return `This action returns all anomalyReports`;
+  async findAll() {
+    return await this.reportRepository.find({
+      relations: { project: true, submittedBy: true },
+    });
   }
 
-  findOne(id: number) {
-    return `This action returns a #${id} anomalyReport`;
+  async findOne(id: number) {
+    const report = await this.reportRepository.findOne({
+      where: { reportId: id },
+      relations: { project: true, submittedBy: true },
+    });
+    if (!report) throw new NotFoundException(`No anomaly report exists with ID ${id}.`);
+    return report;
   }
 
-  update(id: number, updateAnomalyReportDto: UpdateAnomalyReportDto) {
-    return `This action updates a #${id} anomalyReport`;
+  async update(id: number, dto: UpdateAnomalyReportDto) {
+    const report = await this.findOne(id);
+    Object.assign(report, dto);
+    return await this.reportRepository.save(report);
   }
 
-  remove(id: number) {
-    return `This action removes a #${id} anomalyReport`;
+  async remove(id: number) {
+    const report = await this.findOne(id);
+    await this.reportRepository.remove(report);
   }
 }
