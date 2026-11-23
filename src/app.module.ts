@@ -7,6 +7,7 @@ import { ProjectsModule } from './projects/projects.module';
 import { DisbursementsModule } from './disbursements/disbursements.module';
 import { DeliveryEvidenceModule } from './delivery-evidence/delivery-evidence.module';
 import { AnomalyReportsModule } from './anomaly-reports/anomaly-reports.module';
+import { AuthModule } from './auth/auth.module';
 
 @Module({
   imports: [
@@ -31,6 +32,7 @@ import { AnomalyReportsModule } from './anomaly-reports/anomaly-reports.module';
     DisbursementsModule,
     DeliveryEvidenceModule,
     AnomalyReportsModule,
+    AuthModule,
   ],
 })
 export class AppModule {}
