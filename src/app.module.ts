@@ -1,6 +1,12 @@
 import { Module } from '@nestjs/common';
 import { ConfigModule, ConfigService } from '@nestjs/config';
 import { TypeOrmModule } from '@nestjs/typeorm';
+import { UsersModule } from './users/users.module';
+import { VendorsModule } from './vendors/vendors.module';
+import { ProjectsModule } from './projects/projects.module';
+import { DisbursementsModule } from './disbursements/disbursements.module';
+import { DeliveryEvidenceModule } from './delivery-evidence/delivery-evidence.module';
+import { AnomalyReportsModule } from './anomaly-reports/anomaly-reports.module';
 
 @Module({
   imports: [
@@ -19,6 +25,12 @@ import { TypeOrmModule } from '@nestjs/typeorm';
         synchronize: true,
       }),
     }),
+    UsersModule,
+    VendorsModule,
+    ProjectsModule,
+    DisbursementsModule,
+    DeliveryEvidenceModule,
+    AnomalyReportsModule,
   ],
 })
 export class AppModule {}
