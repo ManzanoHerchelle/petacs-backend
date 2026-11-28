@@ -1,0 +1,337 @@
+{
+  "info": {
+    "name": "PETACS Backend API (ITEC116 Final Project)",
+    "description": "Public Expenditure Transparency & Anti-Corruption System REST API",
+    "schema": "https://schema.getpostman.com/json/collection/v2.1.0/collection.json"
+  },
+  "variable": [
+    { "key": "baseUrl", "value": "http://localhost:3000/api/v1" },
+    { "key": "financeToken", "value": "" },
+    { "key": "taxpayerToken", "value": "" },
+    { "key": "coaToken", "value": "" }
+  ],
+  "item": [
+    {
+      "name": "1. Auth & RBAC",
+      "item": [
+        {
+          "name": "Register Finance Officer",
+          "request": {
+            "method": "POST",
+            "header": [{ "key": "Content-Type", "value": "application/json" }],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"fullName\": \"Maria Clara Santos\",\n  \"email\": \"finance@dpwh.gov.ph\",\n  \"password\": \"Password123!\",\n  \"userRole\": \"FinanceOfficer\",\n  \"governmentId\": \"DPWH-2026-001\"\n}"
+            },
+            "url": "{{baseUrl}}/auth/register"
+          }
+        },
+        {
+          "name": "Register Taxpayer",
+          "request": {
+            "method": "POST",
+            "header": [{ "key": "Content-Type", "value": "application/json" }],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"fullName\": \"Juan Dela Cruz\",\n  \"email\": \"juan@gmail.com\",\n  \"password\": \"Password123!\",\n  \"userRole\": \"Taxpayer\"\n}"
+            },
+            "url": "{{baseUrl}}/auth/register"
+          }
+        },
+        {
+          "name": "Register COA Auditor",
+          "request": {
+            "method": "POST",
+            "header": [{ "key": "Content-Type", "value": "application/json" }],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"fullName\": \"Atty. Jose Rizalino\",\n  \"email\": \"auditor@coa.gov.ph\",\n  \"password\": \"Password123!\",\n  \"userRole\": \"COA\",\n  \"governmentId\": \"COA-2026-088\"\n}"
+            },
+            "url": "{{baseUrl}}/auth/register"
+          }
+        },
+        {
+          "name": "Login Finance Officer (Auto-saves Token)",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "exec": [
+                  "const res = pm.response.json();",
+                  "if (res.access_token) { pm.collectionVariables.set('financeToken', res.access_token); }"
+                ],
+                "type": "text/javascript"
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "header": [{ "key": "Content-Type", "value": "application/json" }],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"email\": \"finance@dpwh.gov.ph\",\n  \"password\": \"Password123!\"\n}"
+            },
+            "url": "{{baseUrl}}/auth/login"
+          }
+        },
+        {
+          "name": "Login Taxpayer (Auto-saves Token)",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "exec": [
+                  "const res = pm.response.json();",
+                  "if (res.access_token) { pm.collectionVariables.set('taxpayerToken', res.access_token); }"
+                ],
+                "type": "text/javascript"
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "header": [{ "key": "Content-Type", "value": "application/json" }],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"email\": \"juan@gmail.com\",\n  \"password\": \"Password123!\"\n}"
+            },
+            "url": "{{baseUrl}}/auth/login"
+          }
+        },
+        {
+          "name": "Login COA Auditor (Auto-saves Token)",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "exec": [
+                  "const res = pm.response.json();",
+                  "if (res.access_token) { pm.collectionVariables.set('coaToken', res.access_token); }"
+                ],
+                "type": "text/javascript"
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "header": [{ "key": "Content-Type", "value": "application/json" }],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"email\": \"auditor@coa.gov.ph\",\n  \"password\": \"Password123!\"\n}"
+            },
+            "url": "{{baseUrl}}/auth/login"
+          }
+        },
+        {
+          "name": "Get Authenticated Profile",
+          "request": {
+            "auth": { "type": "bearer", "bearer": [{ "key": "token", "value": "{{financeToken}}", "type": "string" }] },
+            "method": "GET",
+            "url": "{{baseUrl}}/auth/profile"
+          }
+        }
+      ]
+    },
+    {
+      "name": "2. Users",
+      "item": [
+        {
+          "name": "Get All Users (COA/Ombudsman)",
+          "request": {
+            "auth": { "type": "bearer", "bearer": [{ "key": "token", "value": "{{coaToken}}", "type": "string" }] },
+            "method": "GET",
+            "url": "{{baseUrl}}/users"
+          }
+        },
+        {
+          "name": "Get User by ID",
+          "request": {
+            "auth": { "type": "bearer", "bearer": [{ "key": "token", "value": "{{financeToken}}", "type": "string" }] },
+            "method": "GET",
+            "url": "{{baseUrl}}/users/1"
+          }
+        }
+      ]
+    },
+    {
+      "name": "3. Vendors",
+      "item": [
+        {
+          "name": "Create Vendor (FinanceOfficer)",
+          "request": {
+            "auth": { "type": "bearer", "bearer": [{ "key": "token", "value": "{{financeToken}}", "type": "string" }] },
+            "method": "POST",
+            "header": [{ "key": "Content-Type", "value": "application/json" }],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"taxIdentificationNumber\": \"009-482-193-000\",\n  \"businessName\": \"Cavite Prime Builders Corp.\",\n  \"bankAccountNumber\": \"1094-8821-3301\",\n  \"complianceStatus\": \"Active\"\n}"
+            },
+            "url": "{{baseUrl}}/vendors"
+          }
+        },
+        {
+          "name": "Get All Vendors (Public)",
+          "request": { "method": "GET", "url": "{{baseUrl}}/vendors" }
+        },
+        {
+          "name": "Get Vendor by ID (Public)",
+          "request": { "method": "GET", "url": "{{baseUrl}}/vendors/1" }
+        },
+        {
+          "name": "Update Vendor (FinanceOfficer/COA)",
+          "request": {
+            "auth": { "type": "bearer", "bearer": [{ "key": "token", "value": "{{financeToken}}", "type": "string" }] },
+            "method": "PATCH",
+            "header": [{ "key": "Content-Type", "value": "application/json" }],
+            "body": { "mode": "raw", "raw": "{\n  \"complianceStatus\": \"Active\"\n}" },
+            "url": "{{baseUrl}}/vendors/1"
+          }
+        }
+      ]
+    },
+    {
+      "name": "4. Projects (CRUD + Security Tests)",
+      "item": [
+        {
+          "name": "Create Project (FinanceOfficer - 201)",
+          "request": {
+            "auth": { "type": "bearer", "bearer": [{ "key": "token", "value": "{{financeToken}}", "type": "string" }] },
+            "method": "POST",
+            "header": [{ "key": "Content-Type", "value": "application/json" }],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"projectTitle\": \"Imus River Flood Control Wall Phase II\",\n  \"allocatedBudget\": 45000000.00,\n  \"locationGps\": \"14.4297, 120.9367\",\n  \"status\": \"Approved\"\n}"
+            },
+            "url": "{{baseUrl}}/projects"
+          }
+        },
+        {
+          "name": "Create Project - No Token (Expect 401)",
+          "request": {
+            "method": "POST",
+            "header": [{ "key": "Content-Type", "value": "application/json" }],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"projectTitle\": \"Unauthorized Test Project\",\n  \"allocatedBudget\": 1000000,\n  \"locationGps\": \"14.4000, 120.9000\"\n}"
+            },
+            "url": "{{baseUrl}}/projects"
+          }
+        },
+        {
+          "name": "Create Project - Taxpayer Role (Expect 403)",
+          "request": {
+            "auth": { "type": "bearer", "bearer": [{ "key": "token", "value": "{{taxpayerToken}}", "type": "string" }] },
+            "method": "POST",
+            "header": [{ "key": "Content-Type", "value": "application/json" }],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"projectTitle\": \"Forbidden Taxpayer Project\",\n  \"allocatedBudget\": 1000000,\n  \"locationGps\": \"14.4000, 120.9000\"\n}"
+            },
+            "url": "{{baseUrl}}/projects"
+          }
+        },
+        {
+          "name": "Get All Projects (Public)",
+          "request": { "method": "GET", "url": "{{baseUrl}}/projects" }
+        },
+        {
+          "name": "Get Project by ID (Public)",
+          "request": { "method": "GET", "url": "{{baseUrl}}/projects/1" }
+        },
+        {
+          "name": "Update Project Status (FinanceOfficer)",
+          "request": {
+            "auth": { "type": "bearer", "bearer": [{ "key": "token", "value": "{{financeToken}}", "type": "string" }] },
+            "method": "PATCH",
+            "header": [{ "key": "Content-Type", "value": "application/json" }],
+            "body": { "mode": "raw", "raw": "{\n  \"status\": \"In-Progress\"\n}" },
+            "url": "{{baseUrl}}/projects/1"
+          }
+        }
+      ]
+    },
+    {
+      "name": "5. Disbursements",
+      "item": [
+        {
+          "name": "Create Disbursement (FinanceOfficer)",
+          "request": {
+            "auth": { "type": "bearer", "bearer": [{ "key": "token", "value": "{{financeToken}}", "type": "string" }] },
+            "method": "POST",
+            "header": [{ "key": "Content-Type", "value": "application/json" }],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"projectId\": 1,\n  \"vendorId\": 1,\n  \"amountReleased\": 15000000.00,\n  \"releaseDate\": \"2026-11-23T10:00:00Z\",\n  \"bankReferenceNumber\": \"LBP-TRANCHE-2026-88412\"\n}"
+            },
+            "url": "{{baseUrl}}/disbursements"
+          }
+        },
+        {
+          "name": "Get All Disbursements (Public)",
+          "request": { "method": "GET", "url": "{{baseUrl}}/disbursements" }
+        },
+        {
+          "name": "Get Disbursement by ID (Public)",
+          "request": { "method": "GET", "url": "{{baseUrl}}/disbursements/1" }
+        }
+      ]
+    },
+    {
+      "name": "6. Delivery Evidence",
+      "item": [
+        {
+          "name": "Upload Delivery Evidence (FinanceOfficer/COA)",
+          "request": {
+            "auth": { "type": "bearer", "bearer": [{ "key": "token", "value": "{{financeToken}}", "type": "string" }] },
+            "method": "POST",
+            "header": [{ "key": "Content-Type", "value": "application/json" }],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"disbursementId\": 1,\n  \"filePath\": \"/uploads/evidence/imus_floodwall_tranche1_site.jpg\",\n  \"gpsCoordinates\": \"14.4297, 120.9367\",\n  \"mediaTimestamp\": \"2026-11-23T14:30:00Z\"\n}"
+            },
+            "url": "{{baseUrl}}/delivery-evidence"
+          }
+        },
+        {
+          "name": "Get All Delivery Evidence (Public)",
+          "request": { "method": "GET", "url": "{{baseUrl}}/delivery-evidence" }
+        }
+      ]
+    },
+    {
+      "name": "7. Anomaly Reports",
+      "item": [
+        {
+          "name": "Submit Anomaly Report (Taxpayer)",
+          "request": {
+            "auth": { "type": "bearer", "bearer": [{ "key": "token", "value": "{{taxpayerToken}}", "type": "string" }] },
+            "method": "POST",
+            "header": [{ "key": "Content-Type", "value": "application/json" }],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"projectId\": 1,\n  \"reportType\": \"Overpricing\",\n  \"description\": \"Reinforced steel bar unit pricing appears 40% above current DPWH regional price index.\"\n}"
+            },
+            "url": "{{baseUrl}}/anomaly-reports"
+          }
+        },
+        {
+          "name": "Get All Anomaly Reports (Public)",
+          "request": { "method": "GET", "url": "{{baseUrl}}/anomaly-reports" }
+        },
+        {
+          "name": "Escalate Investigation Status (COA/Ombudsman)",
+          "request": {
+            "auth": { "type": "bearer", "bearer": [{ "key": "token", "value": "{{coaToken}}", "type": "string" }] },
+            "method": "PATCH",
+            "header": [{ "key": "Content-Type", "value": "application/json" }],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"investigationStatus\": \"Under COA Review\"\n}"
+            },
+            "url": "{{baseUrl}}/anomaly-reports/1"
+          }
+        }
+      ]
+    }
+  ]
+}
